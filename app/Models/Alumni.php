@@ -19,6 +19,15 @@ class Alumni extends Model
     'instansi_asal',
     'email',
     'hp',
-    'foto_ijazah'
+    'foto_ijazah',
+    'status',
     ];
+
+    /**
+     * Relasi ke tabel users
+     */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

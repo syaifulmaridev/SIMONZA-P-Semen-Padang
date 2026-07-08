@@ -176,51 +176,89 @@ class AdminController extends Controller
 
 
     /*
-    |--------------------------------------------------------------------------
-    | PENGATURAN PERIODE SETORAN
-    |--------------------------------------------------------------------------
-    */
+|--------------------------------------------------------------------------
+| PENGATURAN PERIODE SETORAN
+|--------------------------------------------------------------------------
+*/
 
-    public function pengaturan()
-    {
-        $setting = Setting::first();
+public function pengaturan()
+{
+    // Ambil setting utama
+    $setting = \App\Models\Setting::first();
 
-        if (!$setting) {
-            $setting = Setting::create([
-                'setoran_mulai'   => now(),
-                'setoran_selesai' => now()->addDays(7),
-            ]);
-        }
-
-        return view('admin.pengaturan', compact('setting'));
+    // Jika belum ada data setting, buat data kosong
+    if (!$setting) {
+        $setting = \App\Models\Setting::create([
+            'setoran_mulai'   => null,
+            'setoran_selesai' => null,
+        ]);
     }
 
-    public function updatePengaturan(Request $request)
-    {
-        $request->validate([
-            'setoran_mulai'   => 'required|date',
-            'setoran_selesai' => 'required|date|after_or_equal:setoran_mulai',
-        ]);
+    // Ambil riwayat pengaturan
+    $riwayat = \App\Models\SettingHistory::latest()
+        ->take(10)
+        ->get();
 
-        $setting = Setting::first();
+    // Default rekomendasi
+    $rekomMulai = null;
+    $rekomSelesai = null;
 
-        if (!$setting) {
-            $setting = new Setting();
-        }
+    // Buat rekomendasi bulan berikutnya
+    if ($setting->setoran_selesai) {
+        $rekomMulai = \Carbon\Carbon::parse($setting->setoran_selesai)
+            ->addDay()
+            ->startOfMonth();
 
-        $setting->setoran_mulai   = $request->setoran_mulai;
-        $setting->setoran_selesai = $request->setoran_selesai;
-        $setting->save();
-
-        LogAktivitas::create([
-            'user_id'   => Auth::id(),
-            'aksi'      => 'Update Pengaturan Setoran',
-            'deskripsi' => 'Mengubah periode setoran menjadi '
-                . $request->setoran_mulai . ' - ' . $request->setoran_selesai
-        ]);
-
-        return back()->with('success','Pengaturan berhasil diperbarui.');
+        $rekomSelesai = $rekomMulai
+            ->copy()
+            ->endOfMonth();
     }
+
+    return view('admin.pengaturan', compact(
+        'setting',
+        'riwayat',
+        'rekomMulai',
+        'rekomSelesai'
+    ));
+}
+
+public function updatePengaturan(Request $request)
+{
+    $request->validate([
+        'setoran_mulai'   => 'required|date',
+        'setoran_selesai' => 'required|date|after_or_equal:setoran_mulai',
+    ]);
+
+    // Ambil setting lama
+    $setting = Setting::first();
+
+    if (!$setting) {
+        $setting = new Setting();
+    }
+
+    // Simpan ke riwayat sebelum diubah
+    if ($setting->setoran_mulai && $setting->setoran_selesai) {
+        \App\Models\SettingHistory::create([
+            'setoran_mulai'   => $setting->setoran_mulai,
+            'setoran_selesai' => $setting->setoran_selesai,
+        ]);
+    }
+
+    // Update setting utama
+    $setting->setoran_mulai = $request->setoran_mulai;
+    $setting->setoran_selesai = $request->setoran_selesai;
+    $setting->save();
+
+    // Log aktivitas
+    LogAktivitas::create([
+        'user_id'   => Auth::id(),
+        'aksi'      => 'Update Pengaturan Setoran',
+        'deskripsi' => 'Mengubah periode setoran menjadi '
+            . $request->setoran_mulai . ' s/d ' . $request->setoran_selesai,
+    ]);
+
+    return back()->with('success', 'Pengaturan berhasil diperbarui.');
+}
 
 
     /*
@@ -341,4 +379,6 @@ public function kirimReminder()
 
         return back()->with('success', 'Profil berhasil diperbarui');
     }
+
+    
 }

@@ -421,7 +421,7 @@
     <!-- Pattern Overlay -->
     <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(#facc15 1px, transparent 1px); background-size: 40px 40px;"></div>
 
-    <div class="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center py-12 lg:py-0">
+    <div class="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-[1.3fr_0.7fr] gap-12 items-center py-12 lg:py-0">
         
         <!-- Content -->
         <div class="text-white animate-slide-up" style="animation-delay: 0.2s">
@@ -436,25 +436,25 @@
                 <span class="block text-gold-400 mt-2">Generasi Qur'ani</span>
             </h1>
             
-            <p class="text-gray-200 text-lg mb-10 max-w-xl leading-relaxed">
+            <p class="text-gray-200 text-lg mb-10  leading-relaxed">
                 Sistem beasiswa berbasis digital yang transparan, profesional, 
                 dan berorientasi pada pembinaan karakter serta prestasi akademik.
             </p>
 
             <!-- CTA Buttons -->
-            <div class="flex flex-col sm:flex-row gap-4 mb-12">
+            <div class="flex items-center gap-4 mb-12">
                 <a href="{{ route('register') }}" 
-                   class="btn-glow inline-flex items-center justify-center gap-2 bg-gold-400 hover:bg-gold-500 text-primary-900 font-bold px-8 py-4 rounded-full shadow-xl hover:shadow-gold-400/50 transition-all duration-300 transform hover:-translate-y-1">
+                   class="btn-glow inline-flex whitespace-nowrap items-center justify-center gap-2 bg-gold-400 hover:bg-gold-500 text-primary-900 font-bold px-8 py-4 rounded-full shadow-xl hover:shadow-gold-400/50 transition-all duration-300 transform hover:-translate-y-1">
                     Mulai Pendaftaran
                     <i class="fas fa-arrow-right"></i>
                 </a>
                 <a href="https://heyzine.com/flip-book/e905873c0a.html" 
-                   class="inline-flex items-center justify-center gap-2 border-2 border-white/30 hover:border-gold-400 px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-all duration-300">
+                   class="inline-flex whitespace-nowrap items-center justify-center gap-2 border-2 border-white/30 hover:border-gold-400 px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-all duration-300">
                     Manual Book
                     <i class="fas fa-book-open text-xs"></i>
                 </a>
                 <a href="{{ route('informasi.sistem') }}" 
-                    class="inline-flex items-center justify-center gap-2 bg-white/10 border-2 border-white/20 hover:bg-gold-400 hover:text-primary-900 hover:border-gold-400 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:-translate-y-1">
+                    class="inline-flex whitespace-nowrap items-center justify-center gap-2 bg-white/10 border-2 border-white/20 hover:bg-gold-400 hover:text-primary-900 hover:border-gold-400 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:-translate-y-1">
                         Tentang Website
                         <i class="fas fa-info-circle text-xs"></i>
                 </a>

@@ -84,14 +84,6 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
             <div class="hidden lg:block space-y-8 animate__animated animate__fadeIn">
-                <div class="inline-flex items-center space-x-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-                    <span class="relative flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                    </span>
-                    <span class="text-white/80 text-xs font-semibold tracking-widest uppercase">Pemberdayaan Umat</span>
-                </div>
-
                 <div class="space-y-4">
                     <h1 class="text-6xl xl:text-7xl font-extrabold text-white leading-[1.1]">
                         Wujudkan <br>
@@ -107,7 +99,7 @@
                 <div class="glass-card rounded-[2.5rem] p-10 lg:p-12">
                     
                     <div class="flex flex-col items-center mb-10">
-                        <div class="w-20 h-20 p-4 rounded-3xl bg-white/10 backdrop-blur-xl mb-6 flex items-center justify-center border border-white/10 floating">
+                        <div class="w-20 h-20 p-4 rounded-3xl bg-white/10 backdrop-blur-xl mb-6 flex items-center justify-center border border-white/10">
                             <img src="{{ asset('images/upz-logo.png') }}" alt="Logo" class="w-full object-contain">
                         </div>
                         <h2 class="text-white font-extrabold text-3xl tracking-tight">Portal Masuk</h2>

@@ -1,5 +1,6 @@
+
 <!-- LOGO -->
-<div class="h-[88px] flex items-center px-6 border-b border-white/10">
+<div class="h-20 md:h-[88px] flex items-center px-6 border-b border-white/10">
     <img src="{{ asset('images/upz-logo.png') }}"
          class="w-10 h-10 bg-white rounded-lg p-1">
 
@@ -24,36 +25,22 @@
         <span>Dashboard</span>
     </a>
 
-    <!-- Pendaftaran -->
-    <a href="{{ route('user.pendaftaran') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-lg
-       {{ request()->routeIs('user.pendaftaran*') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
-        <i class="fa-solid fa-paper-plane w-5"></i>
-        <span>Pendaftaran</span>
-    </a>
+    <hr class="border-white/10 my-4">
 
-    <!-- Setor Hafalan -->
+    <!-- Setoran Hafalan -->
     <a href="{{ route('user.pembinaan') }}"
        class="flex items-center gap-3 px-4 py-3 rounded-lg
        {{ request()->routeIs('user.pembinaan') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
         <i class="fa-solid fa-book-quran w-5"></i>
-        <span>Setor Hafalan</span>
+        <span>Setoran Hafalan</span>
     </a>
 
-    <!-- Status -->
-    <a href="{{ route('user.status') }}"
-       class="flex items-center gap-3 px-4 py-3 rounded-lg
-       {{ request()->routeIs('user.status') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
-        <i class="fa-solid fa-chart-line w-5"></i>
-        <span>Status</span>
-    </a>
-
-    <!-- Alumni (BARU) -->
+    <!-- Alumni Program -->
     <a href="{{ route('user.alumni') }}"
        class="flex items-center gap-3 px-4 py-3 rounded-lg
        {{ request()->routeIs('user.alumni*') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
         <i class="fa-solid fa-user-graduate w-5"></i>
-        <span>Alumni</span>
+        <span>Alumni Program</span>
     </a>
 
     <hr class="border-white/10 my-4">

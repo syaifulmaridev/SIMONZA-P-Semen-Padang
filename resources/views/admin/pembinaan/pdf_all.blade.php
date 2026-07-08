@@ -92,14 +92,14 @@
 </head>
 <body>
 
-@php
-    $logoPath = public_path('logo-upz.png');
-@endphp
-
 <!-- KOP SURAT -->
 <div class="kop-wrapper">
     <div class="kop-logo">
-        <img src="{{ $logoPath }}">
+@php
+    $logoPath = public_path('images/upz-logo.png');
+@endphp
+
+<img src="{{ $logoPath }}">
     </div>
 
     <div class="kop-text">
@@ -121,14 +121,14 @@
     $belumCair = 0;
 
     foreach($users as $user){
-        foreach($user->pembinaans as $item){
-            if($item->status_pencairan == 'sudah'){
-                $sudahCair++;
-            } else {
-                $belumCair++;
-            }
-        }
+
+    if(optional($user->keuanganTerakhir)->status_pencairan == 'sudah'){
+        $sudahCair++;
+    } else {
+        $belumCair++;
     }
+
+}
 @endphp
 
 <div class="summary">
@@ -155,9 +155,9 @@
                     <td>{{ $user->name }}</td>
                     <td>{{ $item->hafalan }}</td>
                     <td class="text-center">
-                        {{ $item->status_pencairan == 'sudah'
-                            ? 'Sudah Dicairkan'
-                            : 'Belum Dicairkan' }}
+                       {{ optional($user->keuanganTerakhir)->status_pencairan == 'sudah'
+    ? 'Sudah Dicairkan'
+    : 'Belum Dicairkan' }}
                     </td>
                 </tr>
             @endforeach

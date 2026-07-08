@@ -2,35 +2,88 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pendaftaran;
 use App\Models\Alumni;
 use App\Models\User;
+use App\Models\KeuanganSantri;
 
 class LandingController extends Controller
 {
-public function index()
-{
-    $penerima = Pendaftaran::where('status_berkas', 'diterima')->count();
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN LANDING
+    |--------------------------------------------------------------------------
+    */
+    public function index()
+    {
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL PENERIMA BEASISWA
+        |--------------------------------------------------------------------------
+        | Karena tabel pendaftarans sudah dihapus, kita gunakan jumlah user
+        | yang status akunnya sudah approved.
+        */
+        $penerima = User::where('status', 'approved')->count();
 
-    $alumni = User::where('status_anbimm', 'aktif')->count();
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL ALUMNI
+        |--------------------------------------------------------------------------
+        | Menghitung user yang status ANBIMM-nya alumni.
+        */
+        $alumni = User::where('status_anbimm', 'alumni')->count();
 
-    $sudahCair = Pendaftaran::where('status_pencairan', 'cair')->count();
+        /*
+        |--------------------------------------------------------------------------
+        | DANA SUDAH CAIR
+        |--------------------------------------------------------------------------
+        | Diambil dari tabel keuangan_santris.
+        */
+        $sudahCair = KeuanganSantri::where('status_pencairan', 'sudah')->count();
 
-    $belumCair = Pendaftaran::where('status_pencairan', 'belum_cair')->count();
+        /*
+        |--------------------------------------------------------------------------
+        | DANA BELUM CAIR
+        |--------------------------------------------------------------------------
+        */
+        $belumCair = KeuanganSantri::where('status_pencairan', 'belum')->count();
 
-    return view('landing.index', compact(
-        'penerima',
-        'alumni',
-        'sudahCair',
-        'belumCair'
-    ));
-}
+        return view('landing.index', compact(
+            'penerima',
+            'alumni',
+            'sudahCair',
+            'belumCair'
+        ));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN STATISTIK
+    |--------------------------------------------------------------------------
+    */
     public function statistik()
     {
-        $penerima = Pendaftaran::where('status_berkas', 'diterima')->count();
-        $alumni = Alumni::where('status', 'aktif')->count();
-        $totalDana = Pendaftaran::where('status_berkas', 'diterima')
-                        ->sum('nominal_beasiswa');
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL PENERIMA
+        |--------------------------------------------------------------------------
+        */
+        $penerima = User::where('status', 'approved')->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL ALUMNI YANG SUDAH DISETUJUI
+        |--------------------------------------------------------------------------
+        */
+        $alumni = Alumni::where('status', 'approved')->count();
+
+        /*
+        |--------------------------------------------------------------------------
+        | TOTAL DANA SUDAH CAIR
+        |--------------------------------------------------------------------------
+        | Jika nanti ada nominal dana pada tabel keuangan_santris,
+        | ganti count() menjadi sum('nominal').
+        */
+        $totalDana = KeuanganSantri::where('status_pencairan', 'sudah')->count();
 
         return view('landing.statistik', compact(
             'penerima',

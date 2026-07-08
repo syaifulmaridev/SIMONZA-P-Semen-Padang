@@ -14,13 +14,12 @@
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
 
         .glass-card {
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(15px);
-        -webkit-backdrop-filter: blur(15px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-    }
-
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
 
         .input-premium {
             background: rgba(255, 255, 255, 0.05) !important;
@@ -53,14 +52,6 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
             <div class="hidden lg:block space-y-8 animate__animated animate__fadeInLeft">
-                <div class="inline-flex items-center space-x-3 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-                    <span class="relative flex h-3 w-3">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                    </span>
-                    <span class="text-white/80 text-xs font-semibold tracking-widest uppercase">Pemberdayaan Umat</span>
-                </div>
-
                 <div class="space-y-4">
                     <h1 class="text-6xl font-extrabold text-white leading-tight">
                         Mulai Langkah <br>
@@ -86,12 +77,12 @@
 
                         <div class="space-y-1">
                             <label class="block text-[10px] font-bold text-green-400 uppercase tracking-widest ml-1">Nama Lengkap</label>
-                            <input type="text" name="name" required
+                            <input type="text" name="name" required value="{{ old('name') }}" autocomplete="name"
                                    placeholder="Masukkan Nama Lengkap"
                                    class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
                             @error('name')
-    <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
-@enderror
+                            <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="space-y-1">
@@ -104,31 +95,43 @@
                                 inputmode="numeric"
                                 oninput="validateNIK(this)"
                                 value="{{ old('nik') }}"
+                                autocomplete="username"
                                 placeholder="Masukkan NIK Anda"
                                 class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
-                        @error('nik')
-                            <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
-                        @enderror
+                            @error('nik')
+                                <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div class="space-y-1">
+                            <label class="block text-[10px] font-bold text-green-400 uppercase tracking-widest ml-1">Email</label>
+                            <input type="email"
+                                name="email"
+                                required
+                                value="{{ old('email') }}"
+                                autocomplete="email"
+                                placeholder="Masukkan Email Aktif"
+                                class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
+                            @error('email')
+                                <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div class="space-y-1">
-                            <label class="block text-[10px] font-bold text-green-400 uppercase tracking-widest ml-1">
-                                Password
-                            </label>
-
-                            <input type="password" 
-                                name="password"
-                                required
-                                minlength="8"
-                                oninput="validatePassword(this)"
-                                placeholder="••••••••"
-                                class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
-
-                            @error('password')
-                                <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
-                            @enderror
-                        </div>
+                                <label class="block text-[10px] font-bold text-green-400 uppercase tracking-widest ml-1">Password</label>
+                                <input type="password" 
+                                    name="password"
+                                    required
+                                    minlength="8"
+                                    oninput="validatePassword(this)"
+                                    autocomplete="new-password"
+                                    placeholder="••••••••"
+                                    class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
+                                @error('password')
+                                    <p class="text-red-400 text-xs mt-1 ml-1">{{ $message }}</p>
+                                @enderror
+                            </div>
 
                             <div class="space-y-1">
                                 <label class="block text-[10px] font-bold text-green-400 uppercase tracking-widest ml-1">Konfirmasi</label>
@@ -138,6 +141,7 @@
                                     required
                                     minlength="8"
                                     oninput="validatePassword(this)"
+                                    autocomplete="new-password"
                                     placeholder="••••••••"
                                     class="w-full px-5 py-3.5 rounded-2xl input-premium text-sm placeholder:text-white/20">
                                 @error('password')
@@ -159,6 +163,13 @@
                         </p>
                     </div>
 
+                    <div class="flex justify-center mt-4">
+                        <a href="{{ route('landing') }}" class="group flex items-center space-x-2 text-[10px] text-white/30 hover:text-white transition-all uppercase tracking-[0.3em]">
+                            <svg class="w-3 h-3 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            <span>Kembali ke Beranda</span>
+                        </a>
+                    </div>
+
                 </div>
             </div>
 
@@ -167,9 +178,7 @@
 
 <script>
 function validateNIK(input) {
-
     input.value = input.value.replace(/[^0-9]/g, '');
-
     if (input.value.length === 0) {
         input.setCustomValidity("NIK wajib diisi");
     } 
@@ -182,7 +191,6 @@ function validateNIK(input) {
 }
 
 function validatePassword(input) {
-
     if (input.value.length === 0) {
         input.setCustomValidity("Password wajib diisi");
     }

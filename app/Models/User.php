@@ -7,6 +7,8 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Pembinaan;
+use App\Models\KeuanganSantri;
+use App\Models\Pendaftaran;
 
 class User extends Authenticatable
 {
@@ -20,10 +22,12 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'nik',
+        'email',
+        'no_hp',
         'password',
-        'status',          // status akun
-        'status_anbimm',   // aktif / non_aktif / alumni
-        'status_pencairan' // kalau kamu pakai ini juga
+        'status',
+        'status_anbimm',
+        'status_pencairan',
     ];
 
     /*
@@ -51,19 +55,49 @@ class User extends Authenticatable
     |--------------------------------------------------------------------------
     */
 
-    // Relasi ke tabel pembinaans
+    // Relasi ke tabel pembinaan
+    public function pembinaan()
+    {
+        return $this->hasMany(Pembinaan::class, 'user_id');
+    }
+
+    // (Opsional) alias jika masih dipakai di bagian lain
     public function pembinaans()
     {
-        return $this->hasMany(Pembinaan::class);
+        return $this->pembinaan();
+    }
+
+    // Relasi ke tabel pendaftaran
+    public function pendaftaran()
+    {
+        return $this->hasOne(Pendaftaran::class, 'user_id');
+    }
+
+    // Relasi ke tabel keuangan
+    public function keuanganSantris()
+    {
+        return $this->hasMany(KeuanganSantri::class, 'user_id');
+    }
+
+    // Data keuangan terakhir
+    public function keuanganTerakhir()
+    {
+        return $this->hasOne(KeuanganSantri::class, 'user_id')
+                    ->latestOfMany('tanggal');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | ACCESSOR ROLE NAME (SPATIE)
+    | ACCESSOR ROLE NAME
     |--------------------------------------------------------------------------
     */
     public function getRoleNameAttribute()
     {
         return $this->getRoleNames()->first();
     }
+
+    public function keuangans()
+{
+    return $this->hasMany(KeuanganSantri::class, 'user_id');
+}
 }

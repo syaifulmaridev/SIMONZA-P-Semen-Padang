@@ -19,11 +19,15 @@
                     placeholder="Masukkan nama lengkap">
             </div>
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">NIK</label>
-                <input type="text" name="nik" 
-                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all" 
-                    placeholder="Masukkan nomor induk kependudukan">
+                        <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Email
+                </label>
+
+                <input type="email"
+                    name="email"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                    placeholder="Masukkan alamat email aktif">
             </div>
 
             <div>

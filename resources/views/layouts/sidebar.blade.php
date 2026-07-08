@@ -23,12 +23,6 @@
         <span>Dashboard</span>
     </a>
 
-   <a href="{{ route('admin.pendaftaran.index') }}"
-   class="flex items-center gap-3 px-4 py-3 rounded-lg
-   {{ request()->routeIs('admin.pendaftaran.*') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
-    <i class="fa-solid fa-circle-check w-5"></i>
-    <span>Validasi Pendaftaran</span>
-</a>
     <hr class="border-white/10 my-4">
 
    <a href="{{ route('admin.akun') }}"
@@ -45,6 +39,13 @@
         <span>Pembinaan</span>
     </a>
 
+    <a href="{{ route('admin.keuangan.index') }}"
+   class="flex items-center gap-3 px-4 py-3 rounded-lg
+   {{ request()->routeIs('admin.keuangan') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
+    <i class="fa-solid fa-wallet w-5"></i>
+    <span>Keuangan</span>
+</a>
+
     <a href="{{ route('admin.alumni.index') }}"
        class="flex items-center gap-3 px-4 py-3 rounded-lg
        {{ request()->routeIs('admin.alumni') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
@@ -52,12 +53,14 @@
         <span>Alumni</span>
     </a>
 
+     <!-- Pengaturan Periode -->
     <a href="{{ route('admin.pengaturan') }}"
-   class="flex items-center gap-3 px-4 py-3 rounded-lg
-   {{ request()->routeIs('admin.pengaturan*') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
-    <i class="fa-solid fa-gear w-5"></i>
-    <span>Pengaturan</span>
-</a>
+       class="flex items-center gap-3 px-4 py-3 rounded-lg
+       {{ request()->routeIs('user.pengaturan') ? 'bg-[#2c6b5e]' : 'hover:bg-[#2c6b5e]' }}">
+        <i class="fa-solid fa-calendar-days w-5"></i>
+        <span>Pengaturan Periode</span>
+    </a>
+
 
     <a href="{{ route('admin.log') }}"
        class="flex items-center gap-3 px-4 py-3 rounded-lg
@@ -66,6 +69,7 @@
         <span>Log Aktivitas</span>
     </a>
 
+    <hr class="border-white/15 my-4">
     <form action="{{ route('logout') }}" method="POST">
         @csrf
         <button type="submit"

@@ -70,36 +70,60 @@ class AuthController extends Controller
     | PROSES REGISTER
     |--------------------------------------------------------------------------
     */
-    public function registerProcess(Request $request)
-    {
-        $request->validate([
-            'name' => 'required',
-            'nik' => 'required|digits:16|unique:users,nik',
-            'password' => 'required|min:8|confirmed'
-        ], [
-            'nik.required' => 'NIK wajib diisi.',
-            'nik.digits' => 'NIK harus tepat 16 digit angka.',
-            'nik.unique' => 'NIK sudah terdaftar.',
-            'password.min' => 'Password minimal 8 karakter.'
-        ]);
+  public function registerProcess(Request $request)
+{
+    $request->validate([
+        'name' => 'required|string|max:255',
 
-        $user = User::create([
-            'name' => $request->name,
-            'nik' => $request->nik,
-            'password' => Hash::make($request->password),
-            'status' => 'approved' // ✅ langsung aktif
-        ]);
+        'nik' => 'required|digits:16|unique:users,nik',
 
-        // Role default user
-        $role = \App\Models\Role::where('name', 'user')->first();
-        if ($role) {
-            $user->roles()->attach($role->id);
-        }
+        'email' => 'required|email|unique:users,email',
 
-        return redirect()->route('login')
-            ->with('success', 'Register berhasil! Silakan login.');
-    }
+        'password' => 'required|min:8|confirmed'
+    ], [
 
+        'name.required' => 'Nama wajib diisi.',
+
+        'nik.required' => 'NIK wajib diisi.',
+        'nik.digits' => 'NIK harus 16 digit.',
+        'nik.unique' => 'NIK sudah terdaftar.',
+
+        'email.required' => 'Email wajib diisi.',
+        'email.email' => 'Format email tidak valid.',
+        'email.unique' => 'Email sudah digunakan.',
+
+        'password.required' => 'Password wajib diisi.',
+        'password.min' => 'Password minimal 8 karakter.',
+        'password.confirmed' => 'Konfirmasi password tidak cocok.'
+    ]);
+
+    $user = User::create([
+
+        'name' => $request->name,
+
+        'nik' => $request->nik,
+
+        'email' => $request->email,
+
+        'password' => Hash::make($request->password),
+
+        // otomatis aktif
+        'status' => 'approved'
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | ROLE DEFAULT USER
+    |--------------------------------------------------------------------------
+    */
+
+    $user->assignRole('user');
+
+    return redirect()->route('login')->with(
+        'success',
+        'Register berhasil! Silakan login.'
+    );
+}
     /*
     |--------------------------------------------------------------------------
     | LOGOUT

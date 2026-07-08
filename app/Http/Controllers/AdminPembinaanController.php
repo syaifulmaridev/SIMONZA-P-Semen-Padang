@@ -11,38 +11,80 @@ class AdminPembinaanController extends Controller
 {
     /*
     |--------------------------------------------------------------------------
-    | DASHBOARD MONITORING
+    | DASHBOARD MONITORING PEMBINAAN
     |--------------------------------------------------------------------------
     */
-    public function index(Request $request)
-    {
-        $search = $request->search;
+   public function index(Request $request)
+{
+    $search = $request->search;
+    $bulan  = $request->bulan;
 
-        $users = User::role('user')
-    ->where('status_anbimm', 'aktif')
-    ->withCount([
-        'pembinaans',
+    $users = User::query()
 
-        'pembinaans as hadir_count' => fn($q) =>
-            $q->where('hadir_status', 'hadir'),
+        // Hitung total hafalan sesuai bulan
+        ->withCount([
+            'pembinaans as total_hafalan' => function ($query) use ($bulan) {
 
-        'pembinaans as izin_count' => fn($q) =>
-            $q->where('hadir_status', 'izin'),
+                if ($bulan) {
 
-        'pembinaans as sakit_count' => fn($q) =>
-            $q->where('hadir_status', 'sakit'),
+                    $query->whereYear(
+                        'tanggal_setor',
+                        date('Y', strtotime($bulan))
+                    )
 
-        'pembinaans as alpa_count' => fn($q) =>
-            $q->where('hadir_status', 'alpa'),
-    ])
-    ->when($search, fn($query) =>
-        $query->where('name','like',"%{$search}%")
-    )
-    ->latest()
-    ->paginate(10);
+                    ->whereMonth(
+                        'tanggal_setor',
+                        date('m', strtotime($bulan))
+                    );
+                }
+            }
+        ])
 
-        return view('admin.pembinaan.index', compact('users'));
-    }
+        // Ambil data pembinaan
+        ->with([
+            'pembinaans' => function ($query) use ($bulan) {
+
+                if ($bulan) {
+
+                    $query->whereYear(
+                        'tanggal_setor',
+                        date('Y', strtotime($bulan))
+                    )
+
+                    ->whereMonth(
+                        'tanggal_setor',
+                        date('m', strtotime($bulan)));
+                }
+
+                $query->orderBy(
+                    'tanggal_setor',
+                    'desc'
+                );
+            }
+        ])
+
+        // Search nama
+        ->when($search, function ($query) use ($search) {
+
+            $query->where(
+                'name',
+                'like',
+                "%{$search}%"
+            );
+
+        })
+
+        ->orderBy('name')
+
+        ->paginate(10)
+
+        ->withQueryString();
+
+    return view(
+        'admin.pembinaan.index',
+        compact('users')
+    );
+}
 
     /*
     |--------------------------------------------------------------------------
@@ -54,17 +96,21 @@ class AdminPembinaanController extends Controller
         $query = $user->pembinaans();
 
         if ($request->bulan) {
-            $query->whereMonth('tanggal_setor', date('m', strtotime($request->bulan)))
-                  ->whereYear('tanggal_setor', date('Y', strtotime($request->bulan)));
+            $query->whereYear('tanggal_setor', date('Y', strtotime($request->bulan)))
+                  ->whereMonth('tanggal_setor', date('m', strtotime($request->bulan)));
         }
 
-        $data = $query->latest()->paginate(10);
+        $data = $query
+            ->orderBy('tanggal_setor', 'desc')
+            ->paginate(10)
+            ->withQueryString();
 
         $totalHafalan = $user->pembinaans()->count();
-        $totalHadir   = $user->pembinaans()->where('hadir_status','hadir')->count();
-        $totalIzin    = $user->pembinaans()->where('hadir_status','izin')->count();
-        $totalSakit   = $user->pembinaans()->where('hadir_status','sakit')->count();
-        $totalAlpa    = $user->pembinaans()->where('hadir_status','alpa')->count();
+
+        $totalHadir = 0;
+        $totalIzin  = 0;
+        $totalSakit = 0;
+        $totalAlpa  = 0;
 
         return view('admin.pembinaan.detail', compact(
             'user',
@@ -79,30 +125,36 @@ class AdminPembinaanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | STORE DATA
+    | SIMPAN DATA PEMBINAAN
     |--------------------------------------------------------------------------
     */
     public function store(Request $request, User $user)
     {
         $request->validate([
-            'tanggal_setor'    => 'required|date',
-            'hafalan'          => 'required|string|max:255',
-            'hadir_status'     => 'required|in:hadir,izin,sakit,alpa',
-            'status_pencairan' => 'required|in:belum,sudah',
-            'keterangan_hafalan'          => 'nullable|string'
+            'tanggal_setor' => 'required|date',
+            'juz'           => 'required|integer|min:1|max:30',
+            'nama_surah'    => 'required|string|max:255',
+            'rentang_ayat'  => 'required|string|max:255',
+            'keterangan'    => 'nullable|string',
         ]);
+
+        $hafalan = 'Juz ' . $request->juz .
+                   ' - ' . $request->nama_surah .
+                   ' - Ayat ' . $request->rentang_ayat;
 
         Pembinaan::create([
-            'user_id'          => $user->id,
-            'pembina_id'       => auth()->id(),
-            'tanggal_setor'    => $request->tanggal_setor,
-            'hafalan'          => $request->hafalan,
-            'hadir_status'     => $request->hadir_status,
-            'keterangan_hafalan' => $request->keterangan_hafalan,
-            'status_pencairan' => $request->status_pencairan,
+            'user_id'            => $user->id,
+            'pembina_id'         => auth()->id(),
+            'tanggal_setor'      => $request->tanggal_setor,
+            'juz'                => $request->juz,
+            'nama_surah'         => $request->nama_surah,
+            'rentang_ayat'       => $request->rentang_ayat,
+            'hafalan'            => $hafalan,
+            'keterangan'         => $request->keterangan,
+            'keterangan_hafalan' => $request->keterangan,
         ]);
 
-        return back()->with('success','Data pembinaan berhasil ditambahkan.');
+        return back()->with('success', 'Data pembinaan berhasil ditambahkan.');
     }
 
     /*
@@ -113,50 +165,54 @@ class AdminPembinaanController extends Controller
     public function updateStatus(Request $request, User $user)
     {
         $request->validate([
-            'status_anbimm' => 'required|in:aktif,non_aktif,alumni'
+            'status_anbimm' => 'required|in:aktif,non_aktif,alumni',
         ]);
 
         $user->update([
-            'status_anbimm' => $request->status_anbimm
+            'status_anbimm' => $request->status_anbimm,
         ]);
 
-        return back()->with('success','Status berhasil diperbarui.');
+        return back()->with('success', 'Status berhasil diperbarui.');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | DELETE
+    | HAPUS DATA
     |--------------------------------------------------------------------------
     */
     public function destroy(Pembinaan $pembinaan)
     {
         $pembinaan->delete();
-        return back()->with('success','Data berhasil dihapus.');
+
+        return back()->with('success', 'Data berhasil dihapus.');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | EXPORT PER USER
+    | EXPORT PDF PER USER
     |--------------------------------------------------------------------------
     */
     public function export(User $user, Request $request)
     {
-        $bulanInput = $request->bulan ?? null;
+        $bulanInput = $request->bulan;
 
         $query = $user->pembinaans();
 
         if ($bulanInput) {
-            $query->whereMonth('tanggal_setor', date('m', strtotime($bulanInput)))
-                  ->whereYear('tanggal_setor', date('Y', strtotime($bulanInput)));
+            $query->whereYear('tanggal_setor', date('Y', strtotime($bulanInput)))
+                  ->whereMonth('tanggal_setor', date('m', strtotime($bulanInput)));
         }
 
-        $data = $query->orderBy('tanggal_setor','asc')->get();
+        $data = $query
+            ->orderBy('tanggal_setor', 'asc')
+            ->get();
 
         $totalHafalan = $data->count();
-        $totalHadir   = $data->where('hadir_status','hadir')->count();
-        $totalIzin    = $data->where('hadir_status','izin')->count();
-        $totalSakit   = $data->where('hadir_status','sakit')->count();
-        $totalAlpa    = $data->where('hadir_status','alpa')->count();
+
+        $totalHadir = 0;
+        $totalIzin  = 0;
+        $totalSakit = 0;
+        $totalAlpa  = 0;
 
         $pdf = Pdf::loadView(
             'admin.pembinaan.pdf',
@@ -172,12 +228,12 @@ class AdminPembinaanController extends Controller
             )
         );
 
-        return $pdf->download('laporan-'.$user->name.'.pdf');
+        return $pdf->download('laporan-' . $user->name . '.pdf');
     }
 
     /*
     |--------------------------------------------------------------------------
-    | EXPORT SEMUA USER (UMUM / PER BULAN)
+    | EXPORT PDF SEMUA USER
     |--------------------------------------------------------------------------
     */
     public function exportAll(Request $request)
@@ -187,19 +243,60 @@ class AdminPembinaanController extends Controller
         $bulan = date('m', strtotime($bulanInput));
         $tahun = date('Y', strtotime($bulanInput));
 
-        $users = User::role('user')
-            ->with(['pembinaans' => function($query) use ($bulan, $tahun) {
-                $query->whereMonth('tanggal_setor', $bulan)
-                      ->whereYear('tanggal_setor', $tahun)
-                      ->orderBy('tanggal_setor','asc');
-            }])
-            ->get();
+        $users = User::whereHas('pembinaans', function ($query) use ($bulan, $tahun) {
+
+        $query->whereMonth('tanggal_setor', $bulan)
+              ->whereYear('tanggal_setor', $tahun);
+
+    })
+
+    ->with([
+
+        'pembinaans' => function ($query) use ($bulan, $tahun) {
+
+            $query->whereMonth('tanggal_setor', $bulan)
+                  ->whereYear('tanggal_setor', $tahun)
+                  ->orderBy('tanggal_setor', 'asc');
+
+        },
+
+        'keuanganTerakhir'
+
+    ])
+
+    ->orderBy('name')
+
+    ->get();
 
         $pdf = Pdf::loadView(
             'admin.pembinaan.pdf_all',
-            compact('users','bulanInput')
+            compact('users', 'bulanInput')
         );
 
-        return $pdf->download('laporan-pembinaan-'.$bulanInput.'.pdf');
+        return $pdf->download('laporan-pembinaan-' . $bulanInput . '.pdf');
     }
+
+public function generatePdf(Request $request)
+{
+    $data = collect($request->all());
+
+    $pdf = Pdf::loadView(
+        'admin.pembinaan.pdf_all',
+        [
+            'users' => [],
+            'bulanInput' => now()->format('Y-m')
+        ]
+    );
+
+    $fileName = 'laporan_' . time() . '.pdf';
+
+    $pdf->save(
+        public_path('pdf/' . $fileName)
+    );
+
+    return response()->json([
+        'status' => 'success',
+        'url' => asset('pdf/' . $fileName)
+    ]);
+}
 }
